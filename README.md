@@ -1,102 +1,61 @@
 <h1 align="center">WorldCrafter-Geo</h1>
-<p align="center"><b>用带位姿的历史照片引导长视频生成</b></p>
-<p align="center"><b>简体中文</b>　|　<a href="README.en.md">English</a></p>
-<p align="center">
-<a href="https://raw.githubusercontent.com/czhang1124/WorldCrafter-Geo/main/assets/WorldCrafter-Geo.mp4"><b>对比合辑 · 01:12</b></a>　·　
-<a href="#suscape">SUScape</a>　·　
-<a href="#worlds">更多场景</a>　·　
-<a href="EXPERIMENTS.md">方法与实验</a>　·　
-<a href="#references">参考文献</a>
-</p>
+<p align="center"><strong>用带位姿的历史照片引导可控视频生成</strong></p>
+<p align="center"><b>简体中文</b> · <a href="README.en.md">English</a></p>
+<p align="center"><a href="https://czhang1124.github.io/WorldCrafter-Geo/"><b>项目主页</b></a>　·　<a href="https://czhang1124.github.io/WorldCrafter-Geo/#reel">45 秒短片</a>　·　<a href="https://czhang1124.github.io/WorldCrafter-Geo/#gallery">全部影片</a>　·　<a href="EXPERIMENTS.md">方法与实验</a>　·　<a href="https://github.com/TencentARC/WorldCrafter">原项目 ↗</a></p>
 
-[WorldCrafter](https://github.com/TencentARC/WorldCrafter) 能根据相机位姿，从已经生成的画面中找回场景细节。如果店面从未出现在这段视频里，另一台相机却拍到过它，这些照片能否帮助模型还原店面？
+<p align="center"><a href="https://czhang1124.github.io/WorldCrafter-Geo/#reel"><img src="intro.webp" width="860" alt="从校园到海岸，点击进入宣传片详情"></a><br><sub>Gate 2 生成画面节选 · 点击播放完整短片</sub></p>
 
-**WorldCrafter-Geo** 保留原生记忆，增加一条读取历史照片及其相机位姿的分支 **Gate 2**。两路特征在生成器的注意力层汇合。视频中的每一帧仍由模型生成。
+车头相机沿街行驶时，侧面的相机已经拍到了店铺。等镜头转向店面，原生 [WorldCrafter](https://drexubery.github.io/WorldCrafter/) 可以检索此前生成的画面，但这家店可能从未进入过生成历史。
+
+**WorldCrafter-Geo** 增加了一条读取历史照片和相机位姿的记忆分支 **Gate 2**。生成器在保留原生记忆的同时，也能利用更早的真实观测。照片作为条件参与去噪，模型自行合成新的视角。
 
 <a id="suscape"></a>
 
-## SUScape · 校园回访
+## SUScape · 回到同一机位
 
-**左侧为原生 WorldCrafter-Base，右侧为 Base + Gate 2。** 两侧共用起始画面、提示词、相机指令和初始噪声。前 33 帧完全相同，从第 34 帧起，右侧额外读取 9 张历史照片。
+[![第四次回访，依次为实拍、原生 Base 和 Base 加 Gate 2](posters/return.jpg)](https://czhang1124.github.io/WorldCrafter-Geo/#return)
 
-### 沿街店面 · 360° 环视　[000798 · 53.63 s ↗](https://raw.githubusercontent.com/czhang1124/WorldCrafter-Geo/main/videos/panorama.mp4)
-
-[![同一店面，首次到达与转过一整圈后](assets/panorama.webp)](https://raw.githubusercontent.com/czhang1124/WorldCrafter-Geo/main/videos/panorama.mp4)
-
-相机在 **4.06 秒** 对准店面，向右转一整圈，在 **53.56 秒** 回到相同机位。预览拼接了开头和结尾，点击画面可获取连续的 858 帧视频。
-
-回到原位时，左侧一辆变形的蓝白色汽车遮住了门前区域。右侧仍能辨认出上方的店招、中间的绿篱和前景里的白车，但门前多出了两根树干。对照同机位实拍，末帧的平均绝对误差从 **0.2687 降到 0.2125**。
-
-<details>
-<summary>同机位定格对照 · 第 66 帧与第 858 帧</summary>
-
-![上排为首次到达，下排为回访](assets/revisit.jpg)
-
-右侧与实拍的误差从首次到达时的 0.1534 增至回访时的 0.2125。保留部分外观的同时，长时间生成仍然出现了漂移。
-
-</details>
-
-### 侧移与转向 · 两次回到原位
+**[再访宣传栏](https://czhang1124.github.io/WorldCrafter-Geo/#return)**　镜头经历横移、转头、反向横移和绕行。第四次返回时，原生画面正对墙角，Gate 2 仍能看到树丛左侧的宣传栏和右侧的岗亭。窗框逐渐变亮，字样也有偏差。第 528 帧与实拍的整帧 MAE 从 0.2828 降至 0.1638。
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="https://raw.githubusercontent.com/czhang1124/WorldCrafter-Geo/main/videos/parking.mp4"><img src="assets/parking.webp" width="100%" alt="停车区 · 000806"><br><b>停车区 · 000806</b></a> · 12.38 s<br>第 66、132、198 帧，镜头三次对准同一排车。左侧红车逐渐驶远，黑车进入前景。右侧红色引擎盖始终在画面下沿，对面车列中的橙红色轿车也仍在原处。</td>
-<td width="50%" valign="top"><a href="https://raw.githubusercontent.com/czhang1124/WorldCrafter-Geo/main/videos/barriers.mp4"><img src="assets/barriers.webp" width="100%" alt="施工路段 · 000092"><br><b>施工路段 · 000092</b></a> · 12.38 s<br>第 132 帧，左侧沿路缘望向远处的高楼，红色路障只露出一角。右侧路障横贯画面下半部，白色车尾后方能看到成排窗格。路障上的文字仍有变形。</td>
+<td width="50%" valign="top"><a href="https://czhang1124.github.io/WorldCrafter-Geo/#panorama"><img src="posters/panorama-sm.jpg" width="100%" alt="沿街环视"><br><b>沿街环视 360° · Base</b></a><br>向右连续环视 49.5 秒，回到白车和橱窗前。店面再次出现，门前也多了一根树干。</td>
+<td width="50%" valign="top"><a href="https://czhang1124.github.io/WorldCrafter-Geo/#windows"><img src="posters/windows-sm.jpg" width="100%" alt="红色围挡与上方竖窗"><br><b>围挡上方的窗格 · Fast</b></a><br>两边都生成了红色围挡。抬眼看上方，原生画面里是树丛，Gate 2 保留了一排竖窗。</td>
 </tr>
 </table>
 
-[三个场景的 8 个实拍对照点](suscape.csv)　·　[评测方法](EXPERIMENTS.md#anchors)
+[蓝白展板](https://czhang1124.github.io/WorldCrafter-Geo/#posters) · [弯道护栏](https://czhang1124.github.io/WorldCrafter-Geo/#railing) · [停车带](https://czhang1124.github.io/WorldCrafter-Geo/#parking) · [岗亭的 Fast 版本](https://czhang1124.github.io/WorldCrafter-Geo/#booth) · [桥下花坛](https://czhang1124.github.io/WorldCrafter-Geo/#garden)
 
-<a id="worlds"></a>
+## 城市街角与自由轨迹
 
-## 长镜头与跨场景生成
+| 影片 | 画面中可核对的细节 |
+| --- | --- |
+| [AV2 · 橙色路牌](https://czhang1124.github.io/WorldCrafter-Geo/#corner) | 航向指令相对起点最大变化 87.2°。回访时，路牌、商铺和雨篷能否一起出现？ |
+| [AV2 · 斑马线](https://czhang1124.github.io/WorldCrafter-Geo/#walk) | 33 帧连续实拍。两路都画出了路口，却没能完整保留过街的行人和狗。 |
+| [越过塔尖](https://czhang1124.github.io/WorldCrafter-Geo/#tower) · [海岸松林](https://czhang1124.github.io/WorldCrafter-Geo/#pines) | 两条 49.5 秒连续长镜头。近处的旗杆和树干掠过时，观察远处的天际线和海岸线。 |
+| [从街角转入车道](https://czhang1124.github.io/WorldCrafter-Geo/#crossing) · [棕榈庭院](https://czhang1124.github.io/WorldCrafter-Geo/#palms) | 相同指令下，道路标线、树冠和屋檐的位置逐渐分开。 |
 
-以下 8 组使用 **WorldCrafter-Fast**。左侧为原生 Fast，右侧为 Fast + Gate 2。相同的相机指令也会生成不同的运动幅度和遮挡关系。这些自由轨迹缺少逐帧实拍，画面差异只作定性比较。
-
-<table>
-<tr>
-<td width="50%" valign="top"><a href="https://raw.githubusercontent.com/czhang1124/WorldCrafter-Geo/main/videos/pines.mp4"><img src="assets/pines.webp" width="100%" alt="海岸松林"><br><b>海岸松林</b></a> · 49.5 s<br>33.8 秒，左侧被近处的树干遮满，右侧两棵松树之间仍可见沙滩和海面。</td>
-<td width="50%" valign="top"><a href="https://raw.githubusercontent.com/czhang1124/WorldCrafter-Geo/main/videos/crossing.mp4"><img src="assets/crossing.webp" width="100%" alt="城市路口"><br><b>城市路口</b></a> · 41.25 s<br>25.4 秒，左侧绿色自行车道延伸到斑马线，右侧相应位置变成了黄色车道线和转向箭头。</td>
-</tr>
-</table>
-
-<table>
-<tr>
-<td width="50%" valign="top"><a href="https://raw.githubusercontent.com/czhang1124/WorldCrafter-Geo/main/videos/tower.mp4"><img src="assets/tower.webp" width="100%" alt="塔楼上空"><br><b>塔楼上空</b></a> · 16.5 s · 节选<br>13.6 秒，左侧塔尖仍在画面内，右侧已经掠过塔尖，旗杆移到中央。</td>
-<td width="50%" valign="top"><a href="https://raw.githubusercontent.com/czhang1124/WorldCrafter-Geo/main/videos/ruins.mp4"><img src="assets/ruins.webp" width="100%" alt="山间石堡"><br><b>山间石堡</b></a> · 16.5 s<br>13.8 秒，左侧能看到外墙后的山坡，右侧石墙已经占据大半个画面。</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><a href="https://raw.githubusercontent.com/czhang1124/WorldCrafter-Geo/main/videos/hills.mp4"><img src="assets/hills.webp" width="100%" alt="草坡步道"><br><b>草坡步道</b></a> · 16.5 s<br>11.1 秒，紫衣行人走到左侧画面的右边缘，同一时刻右侧画面里只有草坡和树林。</td>
-<td width="50%" valign="top"><a href="https://raw.githubusercontent.com/czhang1124/WorldCrafter-Geo/main/videos/reef.mp4"><img src="assets/reef.webp" width="100%" alt="浅海沙纹"><br><b>浅海沙纹</b></a> · 16.5 s<br>14.1 秒，左下角出现一大片亮斑，右侧可以分辨出连续的沙脊和其间的暗色礁石。</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><a href="https://raw.githubusercontent.com/czhang1124/WorldCrafter-Geo/main/videos/palms.mp4"><img src="assets/palms.webp" width="100%" alt="棕榈庭院"><br><b>棕榈庭院</b></a> · 16.5 s<br>14.1 秒，左侧仍能看到二层窗户，右侧视线已经越过屋檐，露出平屋顶。</td>
-<td width="50%" valign="top"><a href="https://raw.githubusercontent.com/czhang1124/WorldCrafter-Geo/main/videos/neon.mp4"><img src="assets/neon.webp" width="100%" alt="霓虹街廊"><br><b>霓虹街廊</b></a> · 20 s · 节选<br>17.1 秒，左侧竖直灯带延伸至画面底部，右侧灯带在黑色墙面上方截断。</td>
-</tr>
-</table>
-
-预览为原速节选。点击各组画面可打开对应 MP4，视频均为离线生成，播放帧率为 16 帧/秒，右上角标注原片帧号。 [ZIP · 全部视频与文档](https://github.com/czhang1124/WorldCrafter-Geo/archive/refs/heads/main.zip)
+[片库](https://czhang1124.github.io/WorldCrafter-Geo/#gallery) 收录 14 条完整对比及 4 条早期作品，支持章节定位、全屏播放和关键帧滑动对比。双屏从左到右为原生模型和同一模型加 Gate 2。三屏在最左侧加入实拍。自由轨迹没有同步实拍，角度曲线表示输入指令。
 
 ## 方法与结果
 
-原生记忆负责延续刚刚生成的内容。外部分支按目标机位编码历史照片，在 3,840 个外部视觉 token 上加入来源标记，再与原生序列一起参与注意力计算。LoRA 只作用于外部 token 的投影。底模保持冻结，训练 1,000 步，共更新 **25,891,840 个参数**。
+- **数据处理**　按时间戳关联多相机图像、内参和位姿。裁切和缩放同步更新内参，按目标视角的几何覆盖筛选照片。
+- **双路记忆**　两路特征在目标视角网格上编码。3,840 个外部视觉 token 带有独立的来源标记，低秩投影仅作用于这些 token。
+- **训练**　冻结底模，训练 158 处秩为 16 的 LoRA 投影和来源标记，共 25,891,840 个参数。训练 1,000 步，对历史照片可覆盖的静态盲区加倍计权。
 
-| Base 评测 | 指标 ↓ | 原生 | + Gate 2 |
-| :--- | :--- | ---: | ---: |
-| SUScape · 8 个入选场景的留出视角 | 整帧 LPIPS | 0.749 | **0.513** |
-| Argoverse 2 · 12 个场景的静态盲区 | LPIPS | 0.749 | **0.689** |
-| Argoverse 2 · 6 条长轨迹的实拍终点 | MAE | 0.1831 | **0.1318** |
+| 独立 Base 评测 | 指标 ↓ | 原生 | + Gate 2 |
+| --- | --- | ---: | ---: |
+| SUScape · 8 个入选场景 | 整帧 LPIPS | 0.749 | **0.513** |
+| AV2 · 12 个未见场景 | 静态盲区 LPIPS | 0.749 | **0.689** |
+| AV2 · 6 条长轨迹 | 实拍终点 MAE | 0.1831 | **0.1318** |
 
-长轨迹终点与实拍之间的平均误差降低了 **28.0%**。换一个参照，比较回访画面与首次生成画面的相似度，原生模型的 LPIPS 更低。两项结果分别反映实景还原和生成内容的自洽程度。
+以实拍为参照，六条长轨迹的终点误差平均降低 **28.0%**。若改用模型首次生成的画面作参照，原生模型的 LPIPS 更低。回访时重复画出相似的外观，仍有可能偏离真实街景。表中数据来自 Base 实验，Fast 影片仅用于展示。
 
-[数据处理、训练细节与消融实验](EXPERIMENTS.md)
+[训练与错配消融](EXPERIMENTS.md) · [逐帧对照记录](frames.csv) · [参考文献与署名](EXPERIMENTS.md#credits)
 
-<a id="references"></a>
+## 引用与数据
 
-## 参考文献与数据来源
+- Wangbo Yu et al. [WorldCrafter: Consistent Video World Model with Implicit 3D-aware Memory](https://arxiv.org/abs/2609.24984). 2026.
+- 南方科技大学 [SUScape](https://intelligent-data-analysis-cse5002.github.io/Intelligent-Data-Analysis/modules/suscape-dataset-manual.html) · [Argoverse 2](https://www.argoverse.org/av2.html). AV2 相关画面经裁切、生成和对比剪辑，© 2021 Argo AI, LLC · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)。
 
-1. Wangbo Yu et al. [WorldCrafter: Consistent Video World Model with Implicit 3D-aware Memory](https://arxiv.org/abs/2609.24984). 2026. [GitHub](https://github.com/TencentARC/WorldCrafter) · [Project](https://drexubery.github.io/WorldCrafter/)
-2. [SUScape · 南方科技大学校园数据集使用说明](https://intelligent-data-analysis-cse5002.github.io/Intelligent-Data-Analysis/modules/suscape-dataset-manual.html).
-3. Benjamin Wilson et al. [Argoverse 2: Next Generation Datasets for Self-Driving Perception and Forecasting](https://www.argoverse.org/av2.html). [城市路口视频及预览的署名与许可](EXPERIMENTS.md#credits)
-
-本项目为基于 WorldCrafter 的独立课程研究。公开内容包括生成视频、方法说明与评测记录。训练及推理代码、权重和原始数据暂未发布。
+基于腾讯 ARC 团队 WorldCrafter 的独立课程研究。所有影片均为离线生成。当前公开展示页、视频及实验说明，暂不发布模型训练与推理代码、权重或原始数据集。

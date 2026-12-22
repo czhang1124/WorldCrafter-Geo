@@ -38,6 +38,12 @@ Weighted flow matching assigns weight 2 to squared velocity errors in static bli
 
 <a id="anchors"></a>
 
+## Frame and time index
+
+The [film index](frames.csv) contains 23 sparse matches and five samples from the 33 synchronized crosswalk frames. Source time is (one-based frame number − 1) / 16. Player time includes holds and points to the midpoint of each photo comparison. MAE uses original experiment frames rounded to four decimal places for reporting. The gallery displays corresponding frames extracted from the encoded films.
+
+The historical table below covers three **Base** scenes. In particular, 000092 here follows a Base path. The current [windows film](https://czhang1124.github.io/WorldCrafter-Geo/?lang=en#windows) uses **Fast C1** with different motion. Keep these two runs separate.
+
 ## SUScape · Matched camera poses
 
 Each row compares both generations against the same held-out photograph. MAE is full-frame mean absolute error on a 0–1 scale. Frame numbers start at 1. Time in seconds equals (frame − 1) / 16. Relative reductions use unrounded values. [Full precision CSV](suscape.csv)
@@ -77,14 +83,15 @@ LPIPS measures perceptual distance. DINOv2 cosine similarity compares visual fea
 - **Long trajectories**　Against real endpoints on six AV2 paths, MAE falls from 0.1831 to 0.1318. Comparing generated frames 99 and 528 within each run instead favors the native model on LPIPS. The two measurements separate fidelity to the scene from consistency with a model’s own history.
 - **Model selection**　Gate 3 adds 885,505 parameters to Gate 2 and trains for another 1,000 steps to adjust the two memory streams. Some returns resemble earlier generations more closely, but fine details soften in some shots. Blind-region LPIPS, campus transfer and visual review informed the choice of Gate 2. The training budgets differ.
 
-## Video settings
+## Film protocols
 
-Each side is 640 × 384 at 16 fps. All pairs use seed 43 and share the prompt, starting view, camera commands, first 33 frames and per-chunk initial noise. The right side adds both external observations and an adapter. The videos alone cannot isolate their individual contributions.
+Fourteen full comparisons selected from 105 distinct candidates preserve 5,379 source frame positions. The archive contains four earlier examples, including a neon excerpt. Selection favors identifiable landmarks and visible motion. The evaluation tables use scenes as their statistical unit.
 
-- **Base**　50 denoising steps, CFG 5. Three of 11 comparisons across nine source scenes appear in the gallery. In 000798, the first 66 frames bring the camera to the storefront. Each of 24 further chunks turns 15° right. In 000806 and 000092, an initial left turn of about 59° precedes two returns with lateral motion and panning.
-- **Fast**　Six denoising steps. Coastal pines spans 24 chunks and Street crossing spans 20. The tower and light corridor clips use the opening 16.5 and 20 seconds of their long versions. The other four clips run for the full 16.5 seconds. Across three extended runs on an A100, a chunk request averaged about 17.06 seconds for native Fast and 23.33 seconds with Gate 2. Each chunk plays for about 2.06 seconds.
+- **SUScape.** Eight films cover seven scenes. Scene 000101 appears once with each backbone. In 000798, the first 66 frames establish the shop view. The next 24 chunks each request a 15° right turn. Only frames 66 and 858 match the same held-out photo. Commands alone cannot establish actual loop closure.
+- **AV2.** The orange sign has two matched frame positions. The crosswalk covers source frames 100–132. Turning down the avenue follows a separate path without synchronized footage.
+- **Free paths.** The spire and pine grove each span 24 consecutive 33-frame chunks. They illustrate occlusion, parallax and framing. They do not contribute to the matched-photo evaluation.
 
-Quantitative results above use Base. Fast provides offline visual examples. Equivalent metric gains on Fast have yet to be established.
+Source views are 640 × 384 at 16 fps. Graphics render at 32 fps, repeating each source frame twice during motion. Comparisons use the same backbone on both sides. Fast runs use six denoising steps. Quantitative evaluations use Base. Films with different paths do not isolate a speed–quality trade-off.
 
 <a id="credits"></a>
 
@@ -98,4 +105,4 @@ Quantitative results above use Base. Fast provides offline visual examples. Equi
 6. Richard Zhang et al. [The Unreasonable Effectiveness of Deep Features as a Perceptual Metric](https://arxiv.org/abs/1801.03924). CVPR 2018.
 7. Maxime Oquab et al. [DINOv2: Learning Robust Visual Features without Supervision](https://arxiv.org/abs/2304.07193). 2023.
 
-Street crossing uses an Argoverse 2 scene to condition a new trajectory, rendered as a side-by-side comparison. The clip, preview and corresponding part of the showreel are shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). [Argoverse terms](https://www.argoverse.org/about.html). Other materials and base models remain with their respective rights holders.
+AV2 imagery and adaptations in the sign, crosswalk and avenue examples include cropped photographs, generated views and comparison layouts. © 2021 Argo AI, LLC · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) · [Argoverse](https://www.argoverse.org/about.html) · [WorldCrafter License](https://github.com/TencentARC/WorldCrafter/blob/main/LICENSE.txt)
