@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WorldCrafter-Geo · 历史观测引导的可控视频生成</title>
+<meta name="description" content="WorldCrafter-Geo | 从 SUScape 校园到 AV2 城市街角，对照原生 WorldCrafter 和加入历史观测的 Gate 2。">
+<meta property="og:title" content="WorldCrafter-Geo">
+<meta property="og:image" content="https://czhang1124.github.io/WorldCrafter-Geo/hero.jpg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><nav><a class="brand" href="#home"><svg viewBox="0 0 56 54" width="27" fill="none" stroke-width="6" aria-hidden="true"><path d="M3 36V5H40" stroke="currentColor"/><path d="M53 18V49H16" stroke="#119573"/><circle cx="28" cy="27" r="6" fill="#119573"/></svg>WorldCrafter-Geo</a>
+<a class="hide" href="#gallery" data-t="片库|Films"></a><a class="hide" href="#method" data-t="方法与实验|Research"></a><a href="https://github.com/czhang1124/WorldCrafter-Geo">GitHub ↗</a><button id="lang">English</button></nav></header>
+<main>
+<div id="home">
+<section id="hero">
+<video id="teaser" muted loop playsinline poster="hero.jpg" preload="none"></video>
+<div class="copy"><small>WORLDCRAFTER-GEO　 /　 GATE 2</small>
+<h1 data-t="镜头转回时|When the camera returns">镜头转回时</h1>
+<p data-t="镜头离开街角，再回到同一机位。借助此前拍摄的照片，视频模型还能找回树丛两侧的宣传栏和岗亭吗？|After the camera turns away, can earlier photographs help the model recover the noticeboard and booth on either side of the trees?"></p>
+<a class="cta" href="#reel" data-t="▶　播放短片　00:45|▶　Play film　00:45"></a>
+<a class="alt" href="#gallery" data-t="浏览全部对比 ↓|Explore films ↓"></a></div>
+<button id="motion" aria-label="Pause or play background"></button></section>
+</div>
+<div id="detail" hidden>
+<div class="row"><a href="#gallery" data-t="← 全部影片|← All films"></a><a id="next"></a></div>
+<small id="meta"></small><h1 id="title"></h1>
+<video id="player" controls playsinline preload="metadata"></video>
+<p id="err" role="alert"></p><div class="row"><div id="chapters"></div><div class="controls"><button id="loop" data-t="循环|Loop"></button><select id="speed" aria-label="Playback speed"><option>0.5×</option><option selected>1×</option><option>1.5×</option></select><button id="wide" data-t="全屏|Full screen"></button></div></div>
+<p id="desc"></p><p id="duration"></p>
+<div id="stills"><div class="row"><h3 data-t="同一帧的细节|Frame comparison"></h3><div id="marks"></div></div><div id="views"></div><p id="info"></p></div>
+</div>
+<section id="gallery"><div class="row"><h2 data-t="场景对比|Films"></h2><div id="filters"></div></div>
+<p class="sub" data-t="双屏左侧为原生模型，右侧加入 Gate 2。有实拍对应的机位展开为三屏，实拍在最左。|Native output is on the left and Gate 2 on the right. At matched views, the photograph appears as a third panel on the far left."></p>
+<div id="tiles"></div></section>
+<section id="method">
+<small>METHOD　/　EVALUATION</small><h2 data-t="生成历史之外的记忆|Memory beyond generated frames"></h2>
+<div class="columns">
+<div><h3 data-t="照片如何参与生成|From observations to video"></h3>
+<p data-t="WorldCrafter 从已生成的画面中检索历史视角。如果车头相机只拍到了路面，侧面相机却拍到了店铺，Gate 2 就能把这张带位姿的侧视照片也纳入查询。|WorldCrafter retrieves views from its generated history. When the forward camera sees only the road, a posed side view of a shop can supply evidence about the storefront."></p>
+<p data-t="两路图像按目标机位编码，在注意力层汇合。底模冻结，仅训练外部记忆的低秩投影与来源标记，共 2,589 万个参数。照片提供生成条件，模型通过去噪合成画面。|Both streams are encoded for the target pose and meet in attention. Training updates 25.89M parameters in low-rank projections and a source embedding. Photographs condition denoising while the backbone stays frozen."></p>
+<a id="research"></a></div>
+<div><h3 data-t="Base 独立评测 · 误差越低越好|Base evaluation · Lower is better"></h3>
+<table><thead><tr><th data-t="评测范围|Evaluation"></th><th>Base</th><th>+ Gate 2</th></tr></thead>
+<tbody><tr><td data-t="SUScape · 8 场景 LPIPS|SUScape · 8 scenes, LPIPS"></td><td>0.749</td><td>0.513</td></tr>
+<tr><td data-t="AV2 · 12 场景盲区 LPIPS|AV2 · 12 blind-region tests, LPIPS"></td><td>0.749</td><td>0.689</td></tr>
+<tr><td data-t="AV2 · 6 条轨迹终点 MAE|AV2 · 6 endpoints, MAE"></td><td>0.1831</td><td>0.1318</td></tr></tbody></table>
+<p data-t="以真实终点为参照，6 条轨迹的平均 MAE 降低了 28.0%。若与首次生成的画面相比，原生模型的 LPIPS 更低。校园结果仅限入选场景，Fast 影片只作定性展示。|Endpoint MAE against real images fell by 28.0% across six paths. Against each model’s own first view, native Base had lower LPIPS. Campus results cover selected scenes only. Fast clips are qualitative."></p>
+</div></div>
+</section>
+<noscript>请启用 JavaScript 查看影片。Enable JavaScript to view the films.</noscript>
+</main>
+<footer><b>WorldCrafter-Geo</b>　<span data-t="独立课程研究 · 离线生成|Independent course project · Offline generation"></span>
+<p><a href="https://drexubery.github.io/WorldCrafter/">WorldCrafter ↗</a> · <a href="https://arxiv.org/abs/2609.24984" data-t="原论文|Original paper"></a> · <a href="https://intelligent-data-analysis-cse5002.github.io/Intelligent-Data-Analysis/modules/suscape-dataset-manual.html">SUScape</a> · <a href="https://www.argoverse.org/about.html">Argoverse 2</a></p>
+<p data-t="AV2 衍生画面经裁切、生成与并排剪辑。|AV2 adaptations include cropping, generated views and comparison layouts."></p>© 2021 Argo AI, LLC · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></footer>
+<dialog id="light"><div class="row"><b id="label"></b><button id="close" aria-label="Close">✕</button></div><div id="wipe"><div id="under"></div><div id="over"></div><div id="bar"></div></div><input aria-label="Comparison position" type="range" id="slider" value="50" min="0" max="100"><div id="sw"></div></dialog>
+<script src="data.js"></script><script src="gallery.js"></script>
+</body></html>
